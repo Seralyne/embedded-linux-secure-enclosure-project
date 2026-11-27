@@ -1,10 +1,10 @@
 [Unit]
-Description=Refresh the gateway local status page every five seconds
+Description=Refresh the Pi health data for the status page every ten seconds
 
 [Timer]
-OnBootSec=30s
-OnUnitActiveSec=5s
-Persistent=true
+OnBootSec=20s
+OnUnitActiveSec=10s
+AccuracySec=1s
 
 [Install]
 WantedBy=timers.target

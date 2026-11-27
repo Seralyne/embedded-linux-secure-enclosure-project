@@ -25,7 +25,7 @@ import sys
 # ---------------------------------------------------------------- settings
 LINK = "USB"                 # "USB" or "UART"
 UART_BAUD = 9600
-LIGHT_THRESHOLD_PCT = 40     # from 04_ldr_calibrate.py
+LIGHT_THRESHOLD_PCT = 36     # measured with 04_ldr_calibrate.py on 25 Nov 2026
 HEARTBEAT_TIMEOUT_MS = 5000  # no heartbeat this long -> SAFE state
 STATUS_EVERY_MS = 1000
 DEBOUNCE_MS = 50
@@ -35,6 +35,9 @@ RELAY_MAX_ON_MS = 3000       # the relay (= lock open) switches itself off after
                              # Small solenoids overheat if powered for long.
 USE_WATCHDOG = False         # set True for the final system (see README)
 WATCHDOG_MS = 2000
+WATCHDOG_START_MS = 10000    # the watchdog only starts 10 s after power-up. In those
+                             # 10 s you can still stop the program from Thonny
+                             # (unplug, plug in, click Stop at once) to change it.
 
 # ---------------------------------------------------------------- pins
 PIN_DOOR = 2      # pin 4,  10k pull-up to 3.3 V, contact to ground
@@ -395,10 +398,18 @@ def run():
     c = Controller(link, time.ticks_ms())
     c.send("BOOT,%d,CAUSE=%s" % (c.next_seq(), reset_cause_text()))
     c.log("controller started, link=" + LINK)
-    wdt = machine.WDT(timeout=WATCHDOG_MS) if USE_WATCHDOG else None
+    started = time.ticks_ms()
+    wdt = None
     try:
         while True:
-            c.step(time.ticks_ms())
+            now = time.ticks_ms()
+            c.step(now)
+            if USE_WATCHDOG and wdt is None \
+                    and time.ticks_diff(now, started) >= WATCHDOG_START_MS:
+                # once started, the RP2040 watchdog cannot be stopped: if the
+                # loop ever hangs for 2 s, the Pico restarts (BOOT,CAUSE=WDT)
+                wdt = machine.WDT(timeout=WATCHDOG_MS)
+                c.log("watchdog on")
             if wdt:
                 wdt.feed()
             time.sleep_ms(5)

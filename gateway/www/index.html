@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>gateway-01 status</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- icon shapes: each status has its own shape, so colour is never the only cue -->
+  <svg class="defs" aria-hidden="true">
+    <symbol id="i-good" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/><path class="ink" d="M5.6 10.4l3 3 5.8-6.2"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 1.6 19 17.6H1z"/><path class="ink" d="M10 7.4v4.6M10 14.6v.4"/></symbol>
+    <symbol id="i-serious" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3"/><path class="ink" d="M10 5.6v5.6M10 14v.4"/></symbol>
+    <symbol id="i-critical" viewBox="0 0 20 20"><path d="M6.3 1h7.4L19 6.3v7.4L13.7 19H6.3L1 13.7V6.3z"/><path class="ink" d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 20 20"><circle class="ring" cx="10" cy="10" r="8"/><path class="ink dark" d="M6.4 10h7.2"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div>
+      <h1><span id="hostname">gateway-01</span> <span class="sub">enclosure gateway · Team 17</span></h1>
+    </div>
+    <div class="live" id="live" role="status" aria-live="polite">
+      <span class="dot" id="live-dot"></span>
+      <span id="live-text">Connecting…</span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden role="alert"></div>
+
+  <main>
+    <section class="hero" id="hero" aria-live="polite">
+      <svg class="icon big" id="hero-icon"><use href="#i-unknown"/></svg>
+      <div class="hero-text">
+        <div class="label">Enclosure state</div>
+        <div class="hero-value" id="hero-value">Waiting for data</div>
+        <div class="hero-note" id="hero-note">The page has not received a status yet.</div>
+      </div>
+      <div class="hero-side">
+        <div class="label">Last status from Pico</div>
+        <div class="num" id="stat-age">–</div>
+      </div>
+    </section>
+
+    <section class="tiles" aria-label="Live values">
+      <article class="tile" id="t-door">
+        <div class="label">Door</div>
+        <div class="value"><svg class="icon"><use href="#i-unknown"/></svg><span class="v">–</span></div>
+        <div class="note">–</div>
+      </article>
+      <article class="tile" id="t-lock">
+        <div class="label">Lock (relay)</div>
+        <div class="value"><svg class="icon"><use href="#i-unknown"/></svg><span class="v">–</span></div>
+        <div class="note">–</div>
+      </article>
+      <article class="tile" id="t-link">
+        <div class="label">Serial link to Pico</div>
+        <div class="value"><svg class="icon"><use href="#i-unknown"/></svg><span class="v">–</span></div>
+        <div class="note">–</div>
+      </article>
+      <article class="tile" id="t-net">
+        <div class="label">Network</div>
+        <div class="value"><svg class="icon"><use href="#i-unknown"/></svg><span class="v">–</span></div>
+        <div class="note">–</div>
+      </article>
+      <article class="tile" id="t-node">
+        <div class="label">Wi-Fi health node</div>
+        <div class="value"><svg class="icon"><use href="#i-unknown"/></svg><span class="v">–</span></div>
+        <div class="note">–</div>
+      </article>
+      <article class="tile" id="t-cmd">
+        <div class="label">Last lock command</div>
+        <div class="value"><svg class="icon"><use href="#i-unknown"/></svg><span class="v">–</span></div>
+        <div class="note">–</div>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="light-title">
+      <div class="card-head">
+        <h2 id="light-title">Light inside the box</h2>
+        <div class="card-fig"><span class="num" id="light-now">–</span><span class="unit">%</span></div>
+      </div>
+      <p class="hint">Last two minutes, one reading per second. The Pico raises an alarm above <span id="threshold-text">40</span> %.</p>
+      <div class="chart-wrap" id="chart-wrap">
+        <svg id="chart" role="img" aria-label="Light level over the last two minutes"></svg>
+        <div class="tooltip" id="tooltip" hidden></div>
+      </div>
+    </section>
+
+    <div class="two">
+      <section class="card" aria-labelledby="alarm-title">
+        <div class="card-head"><h2 id="alarm-title">Latest alarms</h2></div>
+        <table class="list" id="alarms">
+          <thead><tr><th>Time</th><th>From</th><th>Alarm</th></tr></thead>
+          <tbody><tr><td colspan="3" class="empty">No alarms since the gateway started.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="card" aria-labelledby="sys-title">
+        <div class="card-head"><h2 id="sys-title">The Pi itself</h2><span class="hint" id="sys-age"></span></div>
+        <ul class="checks" id="services"></ul>
+        <dl class="facts" id="facts"></dl>
+      </section>
+    </div>
+
+    <div class="two">
+      <section class="card" aria-labelledby="sec-title">
+        <div class="card-head"><h2 id="sec-title">Security checks</h2></div>
+        <ul class="checks" id="security"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="meter-title">
+        <div class="card-head"><h2 id="meter-title">Resources</h2></div>
+        <div class="meters" id="meters"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="events-title">
+      <div class="card-head"><h2 id="events-title">Recent events</h2><span class="hint">newest first · the full record is the audit log on the Pi</span></div>
+      <div class="scroll">
+        <table class="list" id="events">
+          <thead><tr><th>Time</th><th>Source</th><th>Event</th><th>Detail</th></tr></thead>
+          <tbody><tr><td colspan="4" class="empty">No events yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    This page only shows information. The lock can be moved only with a signed-in MQTT command.
+    <span id="footer-version"></span>
+  </footer>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

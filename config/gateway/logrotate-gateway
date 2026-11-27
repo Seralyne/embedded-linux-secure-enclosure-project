@@ -1,0 +1,11 @@
+# Small helper logs. The audit log itself is rotated by gateway_rotate.sh,
+# because it is append-only and needs special handling.
+/var/log/gateway_health.log /var/log/gateway_rotation_history.log {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

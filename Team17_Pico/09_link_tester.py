@@ -16,8 +16,11 @@
 #   Pi + Pico over the GPIO wires (08_main.py with LINK = "UART"):
 #       /dev/serial0
 #
-# Start it:   python3 09_link_tester.py COM4
+# Start it:   python3 09_link_tester.py            (finds a Pico on USB by itself)
+#             python3 09_link_tester.py COM4
 #             python3 09_link_tester.py /dev/serial0
+#   In Thonny on a Mac: switch the interpreter (bottom-right) to "Local Python 3",
+#   open this file and press Run. See the build guide, Part D.
 
 import sys
 import threading
@@ -29,7 +32,23 @@ except ImportError:
     print("pyserial is missing. Install it with:  pip install pyserial")
     raise SystemExit(1)
 
-PORT = sys.argv[1] if len(sys.argv) > 1 else "/dev/serial0"
+
+
+def find_port():
+    """The port given on the command line; else a Pico found on USB; else the Pi's GPIO port."""
+    if len(sys.argv) > 1:
+        return sys.argv[1]
+    try:
+        from serial.tools import list_ports
+        for p in list_ports.comports():
+            if p.vid == 0x2E8A:            # Raspberry Pi's USB vendor number
+                return p.device
+    except Exception:
+        pass
+    return "/dev/serial0"
+
+
+PORT = find_port()
 BAUD = 9600            # must match UART_BAUD in 08_main.py (ignored over USB)
 HEARTBEAT_EVERY = 1.0  # seconds
 

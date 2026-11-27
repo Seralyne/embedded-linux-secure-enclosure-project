@@ -1,0 +1,6 @@
+# Local listener (127.0.0.1:1883). Only the gateway program logs in here.
+user gateway
+topic write site/gateway-01/status
+topic write site/gateway-01/alarm
+topic read site/gateway-01/cmd
+topic read site/node-01/health

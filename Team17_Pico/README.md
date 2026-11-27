@@ -1,5 +1,7 @@
 # Team 17 — Pico wiring and scripts
 
+**Building for the first time? Follow the complete build guide (Mac, Pico board, ESP8266 board, Pi): https://claude.ai/artifact/4iN3xuDLJ9drm6ryXwquSy** This README is the short reference.
+
 The picture `Team17_Wiring_reference.png` shows every part and every wire on the breadboard.
 This file says the same thing as a list, step by step, so you can build a little, test it with the matching script, then add the next part.
 
@@ -30,6 +32,10 @@ In each row, holes a–e are joined, and holes f–j are joined. Left and right 
 | `08_main.py` | Pico (saved as `main.py`) | The real controller | steps 02–06 (+ step 08 for the Pi) |
 | `09_link_tester.py` | Laptop or Pi | Pretends to be the gateway, tests 08 | none |
 | `10_health_node_esp8266.py` | ESP8266 HUZZAH (saved as `main.py`) | Sends its own health to the Pi over Wi-Fi + MQTT | none (USB power only) |
+| `10a_esp_blink.py` | ESP8266 | Cable, MicroPython and Thonny work for this board | none |
+| `10b_esp_wifi_check.py` | ESP8266 | Joins the Wi-Fi from `node_config.py` and prints the address | none |
+| `11_health_node_esp8266_tls.py` | ESP8266 (saved as `main.py`) | Same as 10, over TLS with a client certificate. Use this one once the Pi is hardened | none |
+| `12_operator_console.py` | Laptop | Watches all MQTT topics over TLS and sends `unlock` / `lock` | none |
 
 `PROTOCOL.md` describes the messages between the Pico and the Pi.
 
@@ -202,10 +208,19 @@ It sits on its own small breadboard and only needs its USB cable for power. It h
 2. Copy `node_config_example.py` to `node_config.py`, fill in the Wi-Fi name, password and the Pi's **IP address** (the ESP8266 can't look up `gateway-01.local`). Save it on the board. Never commit it to git.
 3. Open `10_health_node_esp8266.py`, *Save as → MicroPython device* → `main.py`.
 4. On the Pi (mosquitto running, Phase 8): `mosquitto_sub -t 'site/node-01/health' -v` → one line every 10 s.
+   After the Pi is hardened (Phase 9) plain MQTT from the network is closed. Use `11_health_node_esp8266_tls.py` instead (same steps, plus the two `.der` files on the board and `BROKER_PORT = 8883`), and watch from the laptop: `mosquitto_sub -h <Pi address> -p 8883 --cafile ca.crt --cert operator.crt --key operator.key -t 'site/node-01/health' -v`. Script 11 has not been tried on the real board yet.
 
 The blue LED near the antenna blinks once per message. If the Wi-Fi or the broker goes away, it retries every 5 s and counts the reconnect. If it dies, the broker sends `{"online":false}` for it (MQTT "last will").
 It also switches off the Wi-Fi access point that MicroPython opens by itself on the ESP8266.
 If Thonny says `no module named 'umqtt'`: *Tools → Manage packages* → install `micropython-umqtt.simple` onto the board.
+
+### What we learned on the real hardware (25 Nov 2026)
+
+- **ESP8266 install:** after installing MicroPython from Thonny the board restarted in a loop (blue LED blinking without stopping). Fix: install again with flash mode **dout** (build guide, step E2).
+- **ESP8266 TLS:** the TLS handshake takes about 25 s with the CPU at 160 MHz (50 s at 80 MHz). Script 11 sets 160 MHz.
+- **ESP8266 reports use QoS 1:** with QoS 0 the node never noticed that the broker had restarted and kept "sending" into nothing. With QoS 1 it notices within one report and reconnects (tested).
+- **"Solenoid":** our 12 V part is a small solenoid air valve, used as a stand-in for the lock. Same wiring, same diode.
+- **ESP8266 power:** give it its own USB charger. Do not take it from the XL4015.
 
 ### Wire count
 
@@ -225,15 +240,17 @@ About 12 male–male wires on the board, 7 male–female wires (2 to the button,
 3. To try it with the laptop (`LINK = "USB"`): unplug and replug the Pico, **close Thonny** (it holds the port), then on the laptop:
    ```
    pip install pyserial
+   python3 09_link_tester.py              (finds the Pico's USB port by itself)
    python 09_link_tester.py COM4          (Windows — your port number)
    python3 09_link_tester.py /dev/ttyACM0 (Linux)
    ```
 4. With the Pi (`LINK = "UART"`): wire step 08, then on the Pi: `python3 09_link_tester.py /dev/serial0`
+   The gateway service on the Pi uses the same port, so stop it first: `sudo systemctl stop gateway`, run the tester, then `sudo systemctl start gateway`. Two programs must never read `/dev/serial0` at the same time. (Simpler: leave the gateway running and open the status page `http://<Pi address>/` — it should show "All normal".)
 
 **What to try with 09:** type `help`. Then `on` (the lock opens, and closes by itself after 3 s), `off`, `bad`, `value`, `unknown`, `long`, `junk`, `netdown`, `netup`, `stop` (wait 5 s — red LED, buzzer, relay off), `on` (refused while SAFE), `start`.
 These are tests T1, T4, T5 and T6 from the proposal, and T10 (missing messages) is counted at the bottom when you `quit`.
 
-**Watchdog:** keep `USE_WATCHDOG = False` while developing. When it is `True`, the Pico restarts itself 2 s after the program stops — Thonny's Stop button included — which makes editing awkward. Turn it on only for the final system. To get control back: press Stop several times quickly right after the Pico restarts, then rename `main.py` on the Pico.
+**Watchdog:** keep `USE_WATCHDOG = False` while developing. When it is `True`, the watchdog starts 10 s after the Pico powers up (`WATCHDOG_START_MS`), and from then on the Pico restarts itself 2 s after the program stops — Thonny's Stop button included. To get control back: unplug the Pico, plug it in, and click Stop within 10 s. Our deployed Pico (25 Nov 2026) runs `08_main.py` with `LINK = "UART"` and `USE_WATCHDOG = True`; tested: stopping the program over USB made the Pico restart on its own and send `BOOT,0,CAUSE=WDT`.
 
 **The Pi side, once:** the serial port must be free for our program.
 - `sudo raspi-config` → *Interface Options* → *Serial Port* → login shell over serial: **No**; serial port hardware: **Yes**

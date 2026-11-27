@@ -1,0 +1,165 @@
+/* gateway-01 status page. No outside files: it must work with no internet. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.10);
+  --series: #2a78d6;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --wash-good: #eef7ee;
+  --wash-warning: #fdf5e2;
+  --wash-critical: #fbeceb;
+  --wash-unknown: #f1f0ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --series: #3987e5;
+    --wash-good: #16241a;
+    --wash-warning: #2a2415;
+    --wash-critical: #2c1a1a;
+    --wash-unknown: #222221;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.4;
+}
+.defs { position: absolute; width: 0; height: 0; }
+main, .top, footer, .banner { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- header */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 20px; padding-bottom: 12px; flex-wrap: wrap; }
+h1 { font-size: 1.25rem; margin: 0; font-weight: 650; }
+h1 .sub { font-weight: 400; color: var(--ink-2); font-size: 0.95rem; margin-left: 6px; }
+.live { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--good); }
+.dot.bad { background: var(--critical); border-radius: 2px; }
+
+.banner { margin-top: 4px; margin-bottom: 12px; }
+.banner:not([hidden]) { display: block; }
+.banner > div { background: var(--wash-critical); border: 1px solid var(--critical); border-radius: 10px; padding: 12px 16px; font-weight: 600; }
+
+/* ---------- icons */
+/* The shapes live in <symbol>s and are shown with <use>. Styles reach them
+   only by inheritance, so the colours are passed down as variables. */
+.icon { width: 22px; height: 22px; flex: none; fill: var(--muted); --icon-ink: #fff; }
+.icon.big { width: 56px; height: 56px; }
+.ink { fill: none; stroke: var(--icon-ink, #fff); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ring { fill: none; stroke: var(--muted); stroke-width: 2; }
+.ink.dark { stroke: var(--muted); }
+.icon.s-good { fill: var(--good); }
+.icon.s-warning { fill: var(--warning); --icon-ink: #0b0b0b; }
+.icon.s-serious { fill: var(--serious); }
+.icon.s-critical { fill: var(--critical); }
+
+/* ---------- hero */
+.hero { display: flex; align-items: center; gap: 20px; background: var(--wash-unknown); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; flex-wrap: wrap; }
+.hero.s-good { background: var(--wash-good); }
+.hero.s-warning { background: var(--wash-warning); }
+.hero.s-critical, .hero.s-serious { background: var(--wash-critical); }
+.hero-text { flex: 1 1 260px; min-width: 0; }
+.hero-value { font-size: 2rem; font-weight: 700; line-height: 1.15; }
+.hero-note { color: var(--ink-2); margin-top: 2px; }
+.hero-side { text-align: right; }
+.label { font-size: 0.8rem; color: var(--ink-2); letter-spacing: 0.01em; }
+.num { font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* ---------- tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.tile, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.tile { padding: 14px 16px; min-width: 0; }
+.tile .value { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: 650; margin: 6px 0 4px; }
+.tile .note { font-size: 0.82rem; color: var(--ink-2); min-height: 1.2em; overflow-wrap: anywhere; }
+.stale .tile .value, .stale .hero-value { color: var(--muted); }
+
+/* ---------- cards */
+.card { padding: 16px 20px 18px; margin-bottom: 16px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h2 { font-size: 1rem; margin: 0 0 4px; font-weight: 650; }
+.card-fig .unit { color: var(--ink-2); margin-left: 3px; }
+.hint { color: var(--ink-2); font-size: 0.82rem; margin: 0 0 8px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+/* ---------- chart */
+.chart-wrap { position: relative; }
+#chart { display: block; width: 100%; height: 190px; }
+#chart .gridline { stroke: var(--grid); stroke-width: 1; }
+#chart .baseline { stroke: var(--axis); stroke-width: 1; }
+#chart .axis-text { fill: var(--muted); font-size: 11px; }
+#chart .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#chart .threshold { stroke: var(--critical); stroke-width: 1; }
+#chart .threshold-text { fill: var(--ink-2); font-size: 11px; }
+#chart .end-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+#chart .cross { stroke: var(--axis); stroke-width: 1; }
+#chart .hover-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+#chart .empty-text { fill: var(--muted); font-size: 13px; }
+.tooltip { position: absolute; top: 4px; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tooltip b { font-weight: 650; }
+
+/* ---------- tables */
+.scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+table.list { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+table.list th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 0.78rem; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--axis); position: sticky; top: 0; background: var(--surface); }
+table.list td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--grid); vertical-align: top; font-variant-numeric: tabular-nums; }
+table.list td.detail { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; overflow-wrap: anywhere; color: var(--ink-2); }
+table.list td.empty { color: var(--muted); }
+#events td.ev { white-space: nowrap; }
+#events { min-width: 640px; }
+table.list td.ev .icon { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; }
+table.list td.time { white-space: nowrap; color: var(--ink-2); }
+
+/* ---------- check lists and facts */
+.checks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 16px; }
+.checks li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.checks .icon { width: 16px; height: 16px; }
+.checks .what { color: var(--ink-2); margin-left: auto; font-size: 0.82rem; text-align: right; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 14px 0 0; font-size: 0.88rem; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ---------- meters */
+.meters { display: grid; gap: 12px; margin-top: 8px; }
+.meter-row { display: grid; grid-template-columns: 96px 1fr minmax(64px, auto); align-items: center; gap: 12px; font-size: 0.88rem; }
+.meter-row .name { color: var(--ink-2); }
+.meter-row .figure { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 4px; background: var(--series); width: 0; }
+.meter.s-warning > span { background: var(--warning); }
+.meter.s-critical > span { background: var(--critical); }
+
+footer { color: var(--ink-2); font-size: 0.8rem; padding-top: 4px; padding-bottom: 28px; }
+
+@media (max-width: 560px) {
+  .hero-side { text-align: left; }
+  .hero-value { font-size: 1.6rem; }
+  .meter-row { grid-template-columns: 76px 1fr minmax(56px, auto); }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .card { padding: 14px 14px 16px; }
+}
+@media (max-width: 340px) {
+  .tiles { grid-template-columns: 1fr; }
+}

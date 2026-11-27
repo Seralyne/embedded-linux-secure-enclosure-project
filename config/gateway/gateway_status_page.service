@@ -1,7 +1,14 @@
 [Unit]
-Description=Render the gateway local status page
+Description=Collect the Pi's health for the local status page
 After=gateway.service
 
 [Service]
 Type=oneshot
-ExecStart=/opt/gateway/scripts/gateway_status_page.sh
+ExecStart=/usr/bin/python3 /opt/gateway/gateway_sysinfo.py
+# runs every 10 seconds: keep its routine messages out of the journal
+LogLevelMax=notice
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run/gateway
+NoNewPrivileges=yes

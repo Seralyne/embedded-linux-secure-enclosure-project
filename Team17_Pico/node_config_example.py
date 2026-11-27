@@ -8,4 +8,5 @@ WIFI_PASSWORD = "your-wifi-password"
 
 BROKER = "192.168.1.50"   # the Pi's IP address (gateway-01). Use the IP, not
                           # gateway-01.local - the ESP8266 can't look up .local names.
-BROKER_PORT = 1883        # plain MQTT for now (Phase 8). TLS comes later.
+BROKER_PORT = 1883        # 1883 = plain MQTT (script 10, Phase 8)
+                          # 8883 = MQTT over TLS (script 11, after Phase 9)

@@ -4,7 +4,7 @@
 from machine import Pin, ADC, PWM
 import time
 
-LIGHT_THRESHOLD_PCT = 40   # replace with the value from 04_ldr_calibrate.py
+LIGHT_THRESHOLD_PCT = 36   # replace with the value from 04_ldr_calibrate.py
 DEBOUNCE_MS = 50
 
 door = Pin(2, Pin.IN)

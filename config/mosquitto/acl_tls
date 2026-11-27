@@ -1,0 +1,10 @@
+# TLS listener (8883). The user name is the CN of the client certificate.
+
+# The operator's laptop: may watch everything and send lock commands.
+user operator
+topic read site/#
+topic write site/gateway-01/cmd
+
+# The ESP8266 health node: may only report its own health.
+user node-01
+topic write site/node-01/health
