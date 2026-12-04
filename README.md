@@ -1,6 +1,6 @@
 # Hardened remote-access gateway for unattended field equipment
 
-**Team 17 · Embedded Linux (RM-EMLI) · University of Southern Denmark · Fall 2026**
+**Team 17 · Embedded Linux (RM-EMLI) · University of Southern Denmark · Fall 2026**<br>
 Mia Helmin Kongstad Welling · Mohammed Mansoor Ahmed · Panagiotis Nikolaidis
 
 A field box that can be monitored and unlocked remotely, where the controller inside the box has **no network at all**. A Raspberry Pi 4 is the only device on the network. It is hardened with standard Linux tools and talks to the controller over one checked serial cable.
@@ -19,14 +19,13 @@ A field box that can be monitored and unlocked remotely, where the controller in
 Small devices on a network are easy targets. They rarely get updates and often keep default passwords. The Mirai botnet took over about 600,000 of them in 2016. We follow the *zones and conduits* idea from IEC 62443 and NIST SP 800-82:
 
 ```
- FIELD BOX (no network)            GATEWAY (only networked device)        OPERATOR SIDE
- ┌─────────────────────┐  serial   ┌──────────────────────────┐  MQTT/TLS  ┌──────────────────┐
- │ Raspberry Pi Pico   │◄─────────►│ Raspberry Pi 4           │◄──────────►│ Operator laptop  │
- │ door switch, LDR,   │ 3 wires   │ gateway.py (systemd)     │  port 8883 │ (client cert)    │
- │ LEDs, buzzer, relay │ 9600 8N1  │ Mosquitto, nftables, SSH │            ├──────────────────┤
- │ + 12 V lock (valve) │           │ audit log, status page   │◄──────────►│ ESP8266 health   │
- └─────────────────────┘           └──────────────────────────┘   Wi-Fi    │ node (client cert)│
-                                                                           └──────────────────┘
+FIELD BOX (no network)            GATEWAY (only networked device)            OPERATOR SIDE
++---------------------+           +--------------------------+            +----------------------+
+| Raspberry Pi Pico   |<--------->| Raspberry Pi 4           |<---------->| Operator laptop      |
+| door switch, LDR,   |  serial   | gateway.py (systemd)     |  MQTT/TLS  | (client certificate) |
+| LEDs, buzzer, relay |  3 wires  | Mosquitto, nftables, SSH |<---------->| ESP8266 health node  |
+| + 12 V lock (valve) |  9600 8N1 | audit log, status page   |   Wi-Fi    | (client certificate) |
++---------------------+           +--------------------------+            +----------------------+
 ```
 
 - The **Pico** reads the door switch and the light sensor and drives the LEDs, the buzzer and the relay.
