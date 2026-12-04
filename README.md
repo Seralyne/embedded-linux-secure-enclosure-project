@@ -19,13 +19,13 @@ A field box that can be monitored and unlocked remotely, where the controller in
 Small devices on a network are easy targets. They rarely get updates and often keep default passwords. The Mirai botnet took over about 600,000 of them in 2016. We follow the *zones and conduits* idea from IEC 62443 and NIST SP 800-82:
 
 ```
-FIELD BOX (no network)            GATEWAY (only networked device)            OPERATOR SIDE
-+---------------------+           +--------------------------+            +----------------------+
-| Raspberry Pi Pico   |<--------->| Raspberry Pi 4           |<---------->| Operator laptop      |
-| door switch, LDR,   |  serial   | gateway.py (systemd)     |  MQTT/TLS  | (client certificate) |
-| LEDs, buzzer, relay |  3 wires  | Mosquitto, nftables, SSH |<---------->| ESP8266 health node  |
-| + 12 V lock (valve) |  9600 8N1 | audit log, status page   |   Wi-Fi    | (client certificate) |
-+---------------------+           +--------------------------+            +----------------------+
+FIELD BOX (no network)            GATEWAY (only on network)             OPERATOR
++---------------------+           +--------------------------+          +-----------------+
+| Raspberry Pi Pico   |<--------->| Raspberry Pi 4           |<-------->| Operator laptop |
+| door switch, LDR,   |  serial   | gateway.py (systemd)     | MQTT/TLS | (client cert)   |
+| LEDs, buzzer, relay |  3 wires  | Mosquitto, nftables, SSH |<-------->| ESP8266 node    |
+| + 12 V lock (valve) |  9600 8N1 | audit log, status page   |  Wi-Fi   | (client cert)   |
++---------------------+           +--------------------------+          +-----------------+
 ```
 
 - The **Pico** reads the door switch and the light sensor and drives the LEDs, the buzzer and the relay.
