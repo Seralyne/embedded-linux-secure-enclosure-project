@@ -75,6 +75,7 @@ Full wiring: [`Team17_Pico/README.md`](Team17_Pico/README.md) and [`Team17_Pico/
 | `Team17_Pico/09_link_tester.py` | Serial link tester |
 | `Team17_Pico/10*_…`, `11_health_node_esp8266_tls.py` | ESP8266 health node (plain test versions and the final TLS version) |
 | `Team17_Pico/12_operator_console.py` | Operator console on the laptop (MQTT over TLS) |
+| `Team17_Pico/node_config_example.py` | Template for the ESP8266 Wi-Fi and broker settings |
 | `Team17_Pico/PROTOCOL.md`, `docs/protocol.md` | Serial protocol |
 | `docs/security_and_tests.md` | Security design and all test records |
 | `docs/linux_progress.md` | Linux work log, phase by phase |
@@ -120,7 +121,7 @@ sudo ./tools/test_with_sim.sh          # expect: 38 passed
 ```
 
 On the **Pico**: copy `Team17_Pico/08_main.py` to the Pico as `main.py` (for example with Thonny).
-On the **ESP8266**: copy `Team17_Pico/11_health_node_esp8266_tls.py` as `main.py`, together with its DER certificate files and your own Wi-Fi settings file (not in this repository).
+On the **ESP8266**: copy `Team17_Pico/11_health_node_esp8266_tls.py` as `main.py`, together with its DER certificate files. Copy `Team17_Pico/node_config_example.py` to `node_config.py` and fill in your own Wi-Fi and broker settings (the real file is never committed).
 
 ## Use it
 
